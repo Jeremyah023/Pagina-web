@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Planeta Ultra Total — Red Global</title>
+<style>
+  :root{
+    --bg:#000009;
+    --accent:#00c3ff;
+    --accent-2:#8a2be2;
+    --sun:#ffd86b;
+    --text:#e6f7ff;
+  }
+  /* Reset / base */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:radial-gradient(ellipse at 10% 10%, #001022 0%, #000009 40%, #000000 100%);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    overflow:hidden;
+  }
+
+  /* Stars background (subtle) */
+  .stars{
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6) 1px, transparent 2px),
+      radial-gradient(circle at 75% 10%, rgba(255,255,255,0.45) 1px, transparent 2px),
+      radial-gradient(circle at 40% 70%, rgba(255,255,255,0.55) .8px, transparent 2px),
+      linear-gradient(180deg, rgba(10,12,20,0.4), rgba(0,0,0,0.6));
+    background-size:900px 900px;
+    animation:starTwinkle 14s linear infinite;
+    filter:blur(.2px);
+  }
+  @keyframes starTwinkle { 0%{opacity:.8}50%{opacity:1}100%{opacity:.8} }
+
+  /* Universe container */
+  .universe{
+    position:relative;
+    z-index:1;
+    width:920px;
+    max-width:96vw;
+    height:640px;
+    max-height:92vh;
+    perspective:2000px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+  }
+
+  /* Left panel: sun */
+  .sun-wrap{
+    position:relative;
+    width:180px;height:180px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sun{
+    width:140px;height:140px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #fffccf 0%, var(--sun) 30%, #ff9f3b 60%, #ff6b00 100%);
+    box-shadow:0 0 80px rgba(255,150,50,0.18), inset 0 18px 40px rgba(255,255,255,0.18);
+    animation:sunPulse 6s ease-in-out infinite;
+    transform-origin:center;
+  }
+  @keyframes sunPulse{
+    0%{ transform:scale(1); filter:brightness(1); }
+    50%{ transform:scale(1.06); filter:brightness(1.12); }
+    100%{ transform:scale(1); filter:brightness(1); }
+  }
+  .sun-glow{
+    position:absolute; width:420px; height:420px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,170,80,0.12), transparent 30%);
+    filter:blur(18px);
+  }
+  .sun-label{ position:absolute; bottom:-28px; font-size:0.9rem; color:rgba(255,230,200,0.9); text-align:center; }
+
+  /* CENTRAL: planet system */
+  .system{
+    position:relative;
+    width:520px;height:520px;
+    transform-style:preserve-3d;
+  }
+
+  /* Orbit rings for the small planets */
+  .small-orbit{
+    position:absolute; width:220px;height:220px; left:50%; top:50%;
+    transform:translate(-50%,-50%); border-radius:50%;
+    border:1px dashed rgba(255,255,255,0.03);
+    animation:rotateSlow 30s linear infinite;
+  }
+  .small-orbit.o2{ width:320px;height:320px; animation-duration:45s }
+  .small-orbit.o3{ width:420px;height:420px; animation-duration:60s }
+  @keyframes rotateSlow{ from{ transform:translate(-50%,-50%) rotate(0deg) } to{ transform:translate(-50%,-50%) rotate(360deg) } }
+
+  /* Main planet container (link) */
+  .planet-outer{
+    position:absolute; left:50%; top:50%;
+    width:360px;height:360px; transform:translate(-50%,-50%);
+    transform-style:preserve-3d;
+  }
+
+  .planet-link{
+    display:block; position:relative; width:100%; height:100%; border-radius:50%;
+    text-decoration:none; cursor:pointer; outline:none;
+    transform-style:preserve-3d;
+    animation:planetSpin 22s linear infinite;
+    box-shadow:0 30px 80px rgba(0,130,200,0.12);
+    transition:transform .28s ease, box-shadow .28s ease, filter .28s ease;
+    will-change:transform;
+  }
+  @keyframes planetSpin{ from{ transform:rotateY(0deg) } to{ transform:rotateY(360deg) } }
+
+  /* Earth layers (stacked) */
+  .layer{
+    position:absolute; inset:0; border-radius:50%;
+    transform-style:preserve-3d;
+    backface-visibility:hidden;
+  }
+
+  .earth{
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/8/83/Equirectangular-projection.jpg');
+    background-size:cover;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.75);
+    transform:translateZ(40px);
+  }
+  .cities{
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/9/99/Earthlights_dmsp.jpg');
+    background-size:cover; mix-blend-mode:screen; opacity:0.0;
+    transform:translateZ(45px); transition:opacity .35s ease;
+    pointer-events:none;
+  }
+  .clouds{
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/1/1f/Clouds_texture.png');
+    background-size:cover; opacity:0.48;
+    transform:translateZ(65px);
+    animation:cloudSpin 52s linear infinite;
+    mix-blend-mode:screen;
+    pointer-events:none;
+  }
+  @keyframes cloudSpin{ from{ transform:translateZ(65px) rotateY(0deg) } to{ transform:translateZ(65px) rotateY(360deg) } }
+
+  .atmo{
+    transform:translateZ(90px) scale(1.38);
+    background:radial-gradient(circle, rgba(80,190,255,0.45), rgba(0,0,0,0) 60%);
+    filter:blur(20px);
+    opacity:0.95;
+  }
+
+  /* Rings */
+  .rings{
+    position:absolute; left:50%; top:50%;
+    width:520px;height:520px; transform:translate(-50%,-50%) rotateX(72deg);
+    border-radius:50%; pointer-events:none;
+    background:conic-gradient(from 160deg, rgba(255,255,255,0.06), transparent 30%);
+    mix-blend-mode:screen; filter:blur(6px);
+  }
+
+  /* Network overlay: svg */
+  .network{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .node{ fill: rgba(0,200,255,0.9); }
+  .linkline{ stroke: rgba(0,200,255,0.12); stroke-width:1.2; stroke-linecap:round; }
+
+  /* Eye on planet (follows mouse) */
+  .eye{
+    position:absolute; width:72px;height:44px; left:56%; top:40%;
+    transform:translate(-50%,-50%); pointer-events:none; z-index:10;
+  }
+  .eye .eyebg{
+    width:100%;height:100%; border-radius:54px; background:rgba(255,255,255,0.9);
+    box-shadow:inset 0 -6px 14px rgba(0,0,0,0.12);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pupil{
+    width:22px;height:22px;border-radius:50%; background:#001a2e; position:relative;
+    transform:translate(0,0);
+  }
+
+  /* City lights appear on hover/cyberpunk */
+  .planet-link:hover .cities{ opacity:0.72 }
+  .planet-link:hover .earth{ filter: hue-rotate(70deg) saturate(1.1) brightness(1.08) }
+
+  /* Small orbiting planets (3) */
+  .moon{
+    position:absolute; width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(180deg,#c4c4c4,#8b8b8b);
+    box-shadow:0 6px 18px rgba(0,0,0,0.6);
+    transform-origin:center;
+    top:50%; left:50%;
+    margin:-17px 0 0 -17px;
+  }
+  .moon.p1{ transform:translate(-120px,-120px); animation:moon1 12s linear infinite; }
+  .moon.p2{ transform:translate(160px,-80px); animation:moon2 18s linear infinite; }
+  .moon.p3{ transform:translate(0,190px); animation:moon3 26s linear infinite; }
+
+  @keyframes moon1{ from{ transform:rotate(0deg) translate(-120px,-120px) rotate(0deg) } to{ transform:rotate(360deg) translate(-120px,-120px) rotate(-360deg) } }
+  @keyframes moon2{ from{ transform:rotate(0deg) translate(160px,-80px) rotate(0deg) } to{ transform:rotate(360deg) translate(160px,-80px) rotate(-360deg) } }
+  @keyframes moon3{ from{ transform:rotate(0deg) translate(0,190px) rotate(0deg) } to{ transform:rotate(360deg) translate(0,190px) rotate(-360deg) } }
+
+  /* Rocket flying around */
+  .rocket{
+    position:absolute; width:46px;height:20px; left:50%; top:50%;
+    transform-origin:center; transform:translate(-50%,-50%) rotate(0deg);
+    z-index:9;
+    animation:rocketFly 9s linear infinite;
+    filter:drop-shadow(0 12px 20px rgba(0,0,0,0.6));
+  }
+  .rocket .body{ width:46px; height:20px; background:linear-gradient(90deg,#fff,#ffbd54); border-radius:8px; position:relative }
+  .rocket .fin{ position:absolute; left:-6px; top:8px; width:8px;height:8px; background:#ff3b6a; transform:rotate(45deg); border-radius:2px }
+  @keyframes rocketFly{
+    0%{ transform:translate(-50%,-50%) rotate(0deg) translateX(-260px) translateY(-220px) }
+    25%{ transform:translate(-50%,-50%) rotate(90deg) translateX(220px) translateY(-120px) }
+    50%{ transform:translate(-50%,-50%) rotate(180deg) translateX(260px) translateY(200px) }
+    75%{ transform:translate(-50%,-50%) rotate(270deg) translateX(-220px) translateY(120px) }
+    100%{ transform:translate(-50%,-50%) rotate(360deg) translateX(-260px) translateY(-220px) }
+  }
+
+  /* Right panel: info/cta */
+  .panel{
+    width:220px; padding:14px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    font-size:0.95rem; line-height:1.25;
+  }
+  .panel h3{ margin:.2rem 0 .6rem 0; font-size:1.05rem }
+  .visit-btn{
+    margin-top:12px; display:inline-block; padding:.7rem 1rem; border-radius:10px; background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#001428; text-decoration:none; font-weight:700;
+    box-shadow:0 8px 26px rgba(10,130,200,0.18);
+  }
+
+  .label-main{ position:absolute; bottom:18px; left:50%; transform:translateX(-50%); letter-spacing:1.2px; font-weight:700; font-size:1.05rem; z-index:3 }
+
+  /* Screenreader only */
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0 }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .sun{ animation:none }
+    .planet-link, .rocket, .clouds, .moon, .small-orbit, .orbit, .stars { animation: none !important }
+    .planet-link{ transform: none !important }
+  }
+
+  /* Responsiveness */
+  @media (max-width:1100px){
+    .universe{ width:92vw; height:78vh; gap:12px }
+    .panel{ display:none }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background stars -->
+<div class="stars" aria-hidden="true"></div>
+
+<div class="universe" role="region" aria-label="Sistema interactivo Red Global — Planeta principal y sistema solar">
+
+  <!-- Sun -->
+  <div class="sun-wrap" aria-hidden="false">
+    <div class="sun" role="img" aria-label="Sol brillante que ilumina el sistema"></div>
+    <div class="sun-glow" aria-hidden="true"></div>
+    <div class="sun-label">Sol</div>
+  </div>
+
+  <!-- Central system -->
+  <div class="system" aria-hidden="false">
+
+    <!-- Outer orbit (decor) -->
+    <div class="small-orbit o1" aria-hidden="true"></div>
+    <div class="small-orbit o2" aria-hidden="true"></div>
+    <div class="small-orbit o3" aria-hidden="true"></div>
+
+    <!-- Container for planet and effects -->
+    <div class="planet-outer" aria-hidden="false">
+
+      <!-- The planet is a real link (accessible) -->
+      <a class="planet-link"
+         href="https://my-site-hsavrkan-jeremyrobert3000.wix-vibe.com"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Entrar al proyecto Red Global — planeta interactivo"
+         title="Entrar al proyecto Red Global (se abre en nueva pestaña)">
+
+        <!-- rings -->
+        <div class="rings" aria-hidden="true"></div>
+
+        <!-- network SVG overlay -->
+        <svg class="network" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <!-- generate nodes and lines via JS; fallback placeholder -->
+          <g id="netLines"></g>
+          <g id="netNodes"></g>
+        </svg>
+
+        <!-- layers -->
+        <div class="layer earth" aria-hidden="true"></div>
+        <div class="layer cities" aria-hidden="true"></div>
+        <div class="layer clouds" aria-hidden="true"></div>
+        <div class="layer atmo" aria-hidden="true"></div>
+
+        <!-- eye (follows mouse) -->
+        <div class="eye" aria-hidden="true">
+          <div class="eyebg"><div class="pupil" id="pupil"></div></div>
+        </div>
+
+        <span class="sr-only">Enlace: activar para abrir el sitio web de la Red Global en una nueva pestaña.</span>
+      </a>
+
+      <!-- small orbiting planets (visual) -->
+      <div class="moon p1" aria-hidden="true"></div>
+      <div class="moon p2" aria-hidden="true"></div>
+      <div class="moon p3" aria-hidden="true"></div>
+
+      <!-- rocket -->
+      <div class="rocket" aria-hidden="true" title="Rocket">
+        <div class="body"></div>
+        <div class="fin"></div>
+      </div>
+
+    </div> <!-- planet-outer -->
+
+  </div> <!-- system -->
+
+  <!-- Right side panel (CTA / info) -->
+  <aside class="panel" role="complementary" aria-label="Información rápida y acceso">
+    <h3>Red Global de Resiliencia</h3>
+    <div>Accede al panel principal con datos, alertas y soluciones colaborativas.</div>
+    <a class="visit-btn" href="https://my-site-hsavrkan-jeremyrobert3000.wix-vibe.com" target="_blank" rel="noopener noreferrer">Entrar ahora</a>
+    <p style="margin-top:10px; font-size:0.85rem; color:rgba(255,255,255,0.7)">Navegación accesible — usa Tab y Enter. Preferencias de movimiento respetadas.</p>
+  </aside>
+
+  <div class="label-main" aria-hidden="true">Entrar a la Red Global</div>
+</div>
+
+<script>
+/* ---------- Accessibility: Space to activate link (optional) ---------- */
+document.querySelectorAll('.planet-link, .visit-btn').forEach(el=>{
+  el.addEventListener('keydown', e=>{
+    if(e.code === 'Space' || e.keyCode === 32){
+      e.preventDefault();
+      el.click();
+    }
+  });
+});
+
+/* ---------- Network: generate nodes + animated lines (SVG) ---------- */
+(function(){
+  const svgNS = "http://www.w3.org/2000/svg";
+  const linesG = document.getElementById('netLines');
+  const nodesG = document.getElementById('netNodes');
+  const w = 360, h = 360;
+  const center = {x:w/2, y:h/2};
+  const nodes = [];
+  const N = 12;
+  // generate nodes in ring around planet
+  for(let i=0;i<N;i++){
+    const angle = (i/N)*Math.PI*2;
+    const r = 120 + (Math.random()*36 - 10);
+    const x = center.x + Math.cos(angle)*r;
+    const y = center.y + Math.sin(angle)*r;
+    nodes.push({x,y,angle,r});
+  }
+  // lines
+  nodes.forEach((n,i)=>{
+    for(let j=0;j<3;j++){
+      const t = nodes[(i+(j*3)+1) % nodes.length];
+      const line = document.createElementNS(svgNS,'line');
+      line.setAttribute('x1', n.x.toFixed(2));
+      line.setAttribute('y1', n.y.toFixed(2));
+      line.setAttribute('x2', t.x.toFixed(2));
+      line.setAttribute('y2', t.y.toFixed(2));
+      line.setAttribute('class','linkline');
+      linesG.appendChild(line);
+    }
+  });
+  // nodes circles
+  nodes.forEach(n=>{
+    const c = document.createElementNS(svgNS,'circle');
+    c.setAttribute('cx', n.x.toFixed(2));
+    c.setAttribute('cy', n.y.toFixed(2));
+    c.setAttribute('r', 3.2);
+    c.setAttribute('class','node');
+    nodesG.appendChild(c);
+  });
+
+  // simple subtle rotation animation for the network using JS (for smoother control / reduced-motion respect)
+  let t = 0;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced){
+    function tick(){
+      t += 0.002;
+      const lines = linesG.querySelectorAll('line');
+      const circles = nodesG.querySelectorAll('circle');
+      for(let i=0;i<nodes.length;i++){
+        const n = nodes[i];
+        // oscillate radius slightly
+        const rr = n.r + Math.sin(t*20 + i)*6;
+        const x = center.x + Math.cos(n.angle + t*0.6)*rr;
+        const y = center.y + Math.sin(n.angle + t*0.6)*rr;
+        // move circle
+        const c = circles[i];
+        c.setAttribute('cx', x.toFixed(2));
+        c.setAttribute('cy', y.toFixed(2));
+      }
+      // update lines endpoints
+      lines.forEach((line, idx)=>{
+        const i1 = idx % nodes.length;
+        const i2 = (i1 + Math.floor(idx/ (nodes.length/3) ) + 1 ) % nodes.length;
+        const c1 = nodesG.querySelectorAll('circle')[i1];
+        const c2 = nodesG.querySelectorAll('circle')[i2];
+        if(c1 && c2){
+          line.setAttribute('x1', c1.getAttribute('cx'));
+          line.setAttribute('y1', c1.getAttribute('cy'));
+          line.setAttribute('x2', c2.getAttribute('cx'));
+          line.setAttribute('y2', c2.getAttribute('cy'));
+        }
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+
+/* ---------- Eye follows mouse (constrained) ---------- */
+(function(){
+  const planetBox = document.querySelector('.planet-outer');
+  const eye = document.querySelector('.eye');
+  const pupil = document.getElementById('pupil');
+
+  function setPupil(px, py){
+    const rect = eye.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = px - cx;
+    const dy = py - cy;
+    // constrain
+    const max = 10;
+    const rx = Math.max(-max, Math.min(max, dx / 20));
+    const ry = Math.max(-max, Math.min(max, dy / 20));
+    pupil.style.transform = `translate(${rx}px, ${ry}px)`;
+  }
+
+  document.addEventListener('mousemove', (e)=>{
+    setPupil(e.clientX, e.clientY);
+    // tilt main planet with mouse for parallax too
+    const planet = document.querySelector('.planet-link');
+    const rect = planet.getBoundingClientRect();
+    const x = e.clientX - (rect.left + rect.width/2);
+    const y = e.clientY - (rect.top + rect.height/2);
+    const rx = (y / rect.height) * 12; // tilt amount
+    const ry = (x / rect.width) * -12;
+    planet.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+
+  document.addEventListener('mouseleave', ()=>{
+    pupil.style.transform = `translate(0px,0px)`;
+    const planet = document.querySelector('.planet-link');
+    planet.style.transform = '';
+  });
+})();
+
+/* ---------- Optional: keyboard focus visual & toggle nightlights via key 'L' ---------- */
+(function(){
+  const body = document.body;
+  document.addEventListener('keydown', e=>{
+    if(e.key.toLowerCase() === 'l'){
+      document.querySelectorAll('.cities').forEach(c=>{
+        c.style.opacity = (c.style.opacity === '0.72' ? '0.0' : '0.72');
+      });
+    }
+  });
+})();
+
+/* ---------- Respect reduced motion: stop heavy animations (already controlled via CSS) ---------- */
+/* ---------- End ---------- */
+</script>
+
+</body>
+</html>
